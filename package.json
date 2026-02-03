@@ -1,0 +1,11 @@
+{
+  "name": "sz-net-manager",
+  "version": "1.0.0",
+  "description": "SZ NET Static ISP Management System",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "author": "SZ NET",
+  "license": "ISC"
+}

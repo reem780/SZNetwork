@@ -1,0 +1,7 @@
+{
+  "name": "SZ NET ISP Management",
+  "description": "A comprehensive desktop management system for Internet Service Providers with multi-language support, currency conversion, and billing tracking.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

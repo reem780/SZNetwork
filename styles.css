@@ -1,0 +1,707 @@
+/*
+  Custom Styles
+  Mimicking original index.css from the React project
+*/
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+/* Custom Input Style to match Tailwind dark theme inputs */
+.input-std {
+    width: 100%;
+    background-color: #0f172a; /* slate-900 */
+    border: 1px solid #334155; /* slate-700 */
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    color: white;
+    outline: none;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.input-std:focus {
+    border-color: #3b82f6; /* blue-500 */
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.input-std::placeholder {
+    color: #64748b; /* slate-500 */
+}
+
+/* Leaflet Map z-index fix */
+.leaflet-container {
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+}
+
+/*
+   ANIMATIONS
+   Restored from index.css
+*/
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.3s ease-out forwards;
+}
+
+@keyframes slide-in-left {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-in-right {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-in-bottom {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/*
+   SCROLLBARS
+   Restored from index.css
+*/
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Utilities */
+.hidden {
+    display: none !important;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Extra small devices (phones, less than 640px) */
+@media (max-width: 639px) {
+    /* Body and Layout */
+    body {
+        font-size: 14px;
+    }
+
+    /* Login Page */
+    .login-container {
+        padding: 1rem !important;
+        margin: 1rem !important;
+        width: 90% !important;
+        max-width: 90% !important;
+    }
+
+    /* Admin Dashboard */
+    #sidebar {
+        position: fixed !important;
+        top: 0;
+        left: -100%;
+        width: 80% !important;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+    }
+
+    #sidebar.active {
+        left: 0;
+    }
+
+    /* Mobile menu toggle button */
+    .mobile-menu-toggle {
+        display: block !important;
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        z-index: 1100;
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 8px;
+        color: white;
+    }
+
+    /* Overlay for mobile menu */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 999;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* Main content adjustments */
+    .flex-1 {
+        width: 100%;
+    }
+
+    /* Header */
+    #main-header {
+        padding: 0.75rem 1rem !important;
+        height: auto !important;
+        min-height: 64px;
+        flex-wrap: wrap;
+    }
+
+    #main-header > div {
+        width: 100%;
+        justify-content: space-between;
+        display: flex;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Views padding */
+    #main-container {
+        padding: 1rem !important;
+    }
+
+    /* Dashboard stats grid */
+    .grid-cols-1 {
+        grid-template-columns: 1fr !important;
+    }
+
+    .grid-cols-1.md\:grid-cols-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.75rem !important;
+    }
+
+    .grid-cols-1.lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Stats cards */
+    .bg-slate-800.p-6.rounded-xl {
+        padding: 1rem !important;
+    }
+
+    /* Tables */
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    thead tr th {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 12px;
+    }
+
+    tbody tr td {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 12px;
+    }
+
+    /* Modal adjustments */
+    .fixed.inset-0 {
+        padding: 0.5rem !important;
+    }
+
+    .max-w-5xl {
+        max-width: 95% !important;
+        margin: 0.5rem !important;
+    }
+
+    .max-w-md {
+        max-width: 95% !important;
+        margin: 0.5rem !important;
+    }
+
+    .w-96 {
+        width: 90% !important;
+    }
+
+    /* Customer modal flex layout */
+    .flex-col.lg\:flex-row {
+        flex-direction: column !important;
+    }
+
+    /* Map container height */
+    #map-container {
+        height: 250px !important;
+        min-height: 250px !important;
+    }
+
+    /* Form grids */
+    .grid-cols-2 {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    /* Buttons */
+    button {
+        min-height: 44px; /* Better touch target */
+    }
+
+    .px-4.py-2 {
+        padding: 0.5rem 0.75rem !important;
+    }
+
+    /* Toast notifications */
+    #toast-container {
+        left: 1rem !important;
+        right: 1rem !important;
+        bottom: 1rem !important;
+    }
+
+    /* Chart container */
+    .h-64 {
+        height: 200px !important;
+    }
+}
+
+/* Small devices (tablets, 640px to 767px) */
+@media (min-width: 640px) and (max-width: 767px) {
+    /* Sidebar remains hidden but accessible via toggle */
+    #sidebar {
+        position: fixed !important;
+        top: 0;
+        left: -300px;
+        width: 300px !important;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+    }
+
+    #sidebar.active {
+        left: 0;
+    }
+
+    .mobile-menu-toggle {
+        display: block !important;
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        z-index: 1100;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 999;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* Dashboard grid adjustments */
+    .grid-cols-1.md\:grid-cols-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .grid-cols-1.lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Modals */
+    .max-w-5xl {
+        max-width: 90% !important;
+    }
+
+    /* Customer modal */
+    .flex-col.lg\:flex-row {
+        flex-direction: column !important;
+    }
+
+    #map-container {
+        height: 300px !important;
+    }
+}
+
+/* Medium devices (small laptops, 768px to 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    /* Sidebar becomes narrower */
+    #sidebar {
+        width: 200px !important;
+    }
+
+    .sidebar-overlay,
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+
+    /* Dashboard grid */
+    .grid-cols-1.md\:grid-cols-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1rem !important;
+    }
+
+    .grid-cols-1.lg\:grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1rem !important;
+    }
+
+    /* Plans grid */
+    .grid-cols-1.md\:grid-cols-2.lg\:grid-cols-3 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    /* Modals */
+    .max-w-5xl {
+        max-width: 85% !important;
+    }
+
+    /* Customer modal */
+    .flex-col.lg\:flex-row {
+        flex-direction: column !important;
+    }
+
+    #map-container {
+        height: 350px !important;
+    }
+}
+
+/* Large devices (desktops, 1024px and up) */
+@media (min-width: 1024px) {
+    /* Sidebar visible */
+    #sidebar {
+        display: flex !important;
+    }
+
+    .sidebar-overlay,
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+
+    /* Full dashboard grid */
+    .grid-cols-1.md\:grid-cols-4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+    }
+
+    .grid-cols-1.lg\:grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .grid-cols-1.md\:grid-cols-2.lg\:grid-cols-3 {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}
+
+/* ============================================
+   MOBILE-SPECIFIC UTILITIES
+   ============================================ */
+
+/* Touch-friendly buttons */
+.touch-button {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Safe area insets for notched phones */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: min(0vmin, env(safe-area-inset-left));
+        padding-right: min(0vmin, env(safe-area-inset-right));
+        padding-top: min(0vmin, env(safe-area-inset-top));
+        padding-bottom: min(0vmin, env(safe-area-inset-bottom));
+    }
+}
+
+/* Prevent zoom on input focus for mobile */
+@media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+        font-size: 16px !important; /* Prevents iOS zoom */
+    }
+}
+
+/* Better text wrapping for mobile */
+@media (max-width: 767px) {
+    h1, h2, h3 {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    .text-2xl {
+        font-size: 1.25rem !important;
+        line-height: 1.75rem !important;
+    }
+
+    .text-xl {
+        font-size: 1.125rem !important;
+        line-height: 1.5rem !important;
+    }
+}
+
+/* Table responsive wrapper */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Modal backdrop blur for iOS */
+@supports (backdrop-filter: blur(10px)) {
+    .backdrop-blur-sm {
+        backdrop-filter: blur(8px);
+    }
+}
+
+/* Print styles */
+@media print {
+    #sidebar,
+    #main-header,
+    button,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    .view-section {
+        display: block !important;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        color: black !important;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY IMPROVEMENTS
+   ============================================ */
+
+/* Focus styles for keyboard navigation */
+.input-std:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .input-std {
+        border: 2px solid currentColor;
+    }
+
+    button {
+        border: 2px solid currentColor;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============================================
+   COMPONENT-SPECIFIC RESPONSIVE STYLES
+   ============================================ */
+
+/* Chart container responsive */
+.chart-container {
+    position: relative;
+    width: 100%;
+}
+
+@media (max-width: 767px) {
+    .chart-container {
+        height: 250px !important;
+    }
+}
+
+/* Button groups on mobile */
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+    .button-group button {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+/* Form labels on mobile */
+@media (max-width: 767px) {
+    label {
+        font-size: 14px;
+        margin-bottom: 0.25rem;
+    }
+}
+
+/* Status badges */
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 767px) {
+    .status-badge {
+        padding: 0.2rem 0.5rem;
+        font-size: 10px;
+    }
+}
+
+/* Action buttons in tables */
+.table-actions {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+    .table-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .table-actions button {
+        width: 100%;
+    }
+}
+
+/* Loading states */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #3b82f6;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Empty states */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #94a3b8;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Alert messages */
+.alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.alert-success {
+    background-color: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+}
+
+.alert-error {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+}
+
+.alert-warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+}
+
+/* Tooltips */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    border: 1px solid #334155;
+}
+
+@media (max-width: 767px) {
+    [data-tooltip]:hover::after {
+        display: none;
+    }
+}

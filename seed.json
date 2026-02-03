@@ -1,0 +1,13 @@
+{
+  "users": [
+    { "id": 1, "username": "root", "password": "1234", "role": "admin" }
+  ],
+  "plans": [
+    { "id": 1, "name": "Bronze", "speed": "10 Mbps", "price": 15.00, "currency": "USD", "description": "Basic home internet", "is_active": 1 },
+    { "id": 2, "name": "Silver", "speed": "20 Mbps", "price": 25.00, "currency": "USD", "description": "Good for streaming", "is_active": 1 },
+    { "id": 3, "name": "Gold", "speed": "50 Mbps", "price": 40.00, "currency": "USD", "description": "High speed for gaming", "is_active": 1 }
+  ],
+  "customers": [],
+  "payments": [],
+  "expenses": []
+}

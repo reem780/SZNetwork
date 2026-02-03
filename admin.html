@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SZ NET - Admin Dashboard</title>
+    
+    <!-- Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Auth Check -->
+    <script>
+        if(localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-white overflow-hidden h-screen w-screen flex flex-col md:flex-row">
+
+    <!-- Mobile Menu Toggle Button -->
+    <button onclick="toggleMobileMenu()" class="mobile-menu-toggle fixed top-20 left-4 z-[1100] md:hidden bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg shadow-lg">
+        <i data-lucide="menu" width="28"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="w-64 bg-slate-800 h-full flex-col border-r border-slate-700 md:flex shrink-0">
+        <div class="p-6 text-2xl font-bold text-blue-400 tracking-wider">SZ NET</div>
+        <nav class="flex-1 px-4 space-y-2">
+            <button onclick="nav('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="layout-dashboard" width="20"></i> <span>Dashboard</span>
+            </button>
+            <button onclick="nav('customers')" id="nav-customers" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="users" width="20"></i> <span>Customers</span>
+            </button>
+            <button onclick="nav('plans')" id="nav-plans" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="wifi" width="20"></i> <span>Plans</span>
+            </button>
+            <button onclick="nav('billing')" id="nav-billing" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="credit-card" width="20"></i> <span>Billing</span>
+            </button>
+            <button onclick="nav('expenses')" id="nav-expenses" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="banknote" width="20"></i> <span>Expenses</span>
+            </button>
+            <button onclick="nav('settings')" id="nav-settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
+                <i data-lucide="settings" width="20"></i> <span>Settings</span>
+            </button>
+        </nav>
+        <div class="p-4 border-t border-slate-700">
+            <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 w-full text-red-400 hover:bg-slate-700 rounded-lg transition-colors">
+                <i data-lucide="log-out" width="20"></i> <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Mobile Header -->
+        <header id="mobile-header" class="md:hidden h-16 bg-slate-800 border-b border-slate-700 flex items-center justify-between px-4 shrink-0">
+            <div class="text-lg font-bold text-blue-400">SZ NET</div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleCurrency()" id="currency-btn-mobile" class="px-2 py-1 bg-slate-700 rounded text-xs text-blue-300 font-medium hover:bg-slate-600 transition-colors">USD</button>
+            </div>
+        </header>
+
+        <!-- Desktop Header -->
+        <header id="main-header" class="hidden md:flex h-16 bg-slate-800 border-b border-slate-700 items-center justify-between px-6 shrink-0">
+            <div class="text-slate-400 text-sm font-mono" id="rate-display">Loading...</div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleCurrency()" id="currency-btn" class="px-3 py-1 bg-slate-700 rounded text-sm text-blue-300 font-medium hover:bg-slate-600 transition-colors">USD</button>
+                <button onclick="toggleLang()" class="p-2 text-slate-400 hover:text-white transition-colors" title="Switch Language"><i data-lucide="globe" width="20"></i></button>
+            </div>
+        </header>
+
+        <!-- Views Container -->
+        <main id="main-container" class="flex-1 overflow-y-auto p-8 relative">
+            
+            <!-- 1. Dashboard -->
+            <div id="view-dashboard" class="view-section animate-fade-in-up">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 flex items-center justify-between shadow-lg">
+                        <div><h3 class="text-slate-400 text-sm mb-1">Total Customers</h3><p id="d-total" class="text-2xl font-bold text-blue-400">0</p></div>
+                        <div class="p-3 rounded-full bg-slate-900 text-blue-400"><i data-lucide="users"></i></div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 flex items-center justify-between shadow-lg">
+                        <div><h3 class="text-slate-400 text-sm mb-1">Active Subs</h3><p id="d-active" class="text-2xl font-bold text-green-400">0</p></div>
+                        <div class="p-3 rounded-full bg-slate-900 text-green-400"><i data-lucide="check-circle"></i></div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 flex items-center justify-between shadow-lg">
+                        <div><h3 class="text-slate-400 text-sm mb-1">Revenue</h3><p id="d-revenue" class="text-2xl font-bold text-emerald-400">$0</p></div>
+                        <div class="p-3 rounded-full bg-slate-900 text-emerald-400"><i data-lucide="banknote"></i></div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 flex items-center justify-between shadow-lg">
+                        <div><h3 class="text-slate-400 text-sm mb-1">Unpaid</h3><p id="d-unpaid" class="text-2xl font-bold text-red-400">$0</p></div>
+                        <div class="p-3 rounded-full bg-slate-900 text-red-400"><i data-lucide="x-circle"></i></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
+                        <h3 class="text-lg font-bold mb-4">Revenue by Plan</h3>
+                        <div class="h-64 relative w-full">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                     <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 flex flex-col justify-center items-center shadow-lg">
+                        <h3 class="text-lg font-bold mb-4">System Status</h3>
+                        <div class="text-slate-400 text-center">
+                            <i data-lucide="activity" width="48" class="mx-auto mb-2 text-blue-500"></i>
+                            <p id="system-status-text">System Operational</p>
+                            <p class="text-xs mt-2">Local Data Storage Active</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Customers -->
+            <div id="view-customers" class="view-section hidden animate-fade-in-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="users"></i> Customers</h2>
+                    <button onclick="openCustomerModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2 shadow-lg shadow-blue-900/50 transition-all"><i data-lucide="plus" width="18"></i> Add Customer</button>
+                </div>
+                
+                <div class="bg-slate-800 p-4 rounded-lg mb-4 border border-slate-700">
+                    <div class="relative">
+                      <i data-lucide="search" class="absolute left-3 top-3 text-slate-400" width="18"></i>
+                      <input type="text" placeholder="Search by name or phone..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-10 p-2.5 text-white focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden shadow-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[800px]">
+                            <thead class="bg-slate-750 text-slate-300 border-b border-slate-700 bg-slate-800/50 sticky top-0">
+                                <tr><th class="p-4">Name</th><th class="p-4">Phone</th><th class="p-4">Plan</th><th class="p-4">Status</th><th class="p-4">Value</th><th class="p-4">Location</th><th class="p-4 text-right">Actions</th></tr>
+                            </thead>
+                            <tbody id="customers-table-body" class="divide-y divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Plans -->
+            <div id="view-plans" class="view-section hidden animate-fade-in-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="wifi"></i> Subscription Packages</h2>
+                    <button onclick="openPlanModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2 shadow-lg shadow-blue-900/50"><i data-lucide="plus" width="18"></i> Add Plan</button>
+                </div>
+                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- 4. Billing -->
+            <div id="view-billing" class="view-section hidden animate-fade-in-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="credit-card"></i> Billing</h2>
+                    <div class="flex gap-4 items-center">
+                        <input type="month" id="billing-date" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white outline-none focus:border-blue-500" onchange="renderBilling()">
+                        <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded shadow-sm text-sm">
+                            Unpaid: <span id="billing-unpaid" class="text-red-400 font-bold ml-2">$0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-4 mb-6">
+                    <select id="billing-filter-status" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white outline-none focus:border-blue-500" onchange="renderBilling()">
+                        <option value="all">All Customers</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Late/Unpaid</option>
+                    </select>
+                    <select id="billing-filter-sort" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white outline-none focus:border-blue-500" onchange="renderBilling()">
+                        <option value="name">A to Z</option>
+                        <option value="status">By Status</option>
+                    </select>
+                    <select id="billing-filter-plan" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white outline-none focus:border-blue-500" onchange="renderBilling()">
+                        <option value="all">All Plans</option>
+                    </select>
+                </div>
+                <div class="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden shadow-lg">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-750 text-slate-300 border-b border-slate-700 bg-slate-800/50 sticky top-0">
+                            <tr><th class="p-4">Customer</th><th class="p-4">Amount</th><th class="p-4 text-center">Status</th><th class="p-4 text-right">Action</th></tr>
+                        </thead>
+                        <tbody id="billing-table-body" class="divide-y divide-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. Expenses -->
+            <div id="view-expenses" class="view-section hidden animate-fade-in-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="banknote"></i> Expenses</h2>
+                    <div class="flex gap-4">
+                        <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded shadow-sm text-sm text-red-400 font-bold flex items-center">
+                            Total: <span id="expense-total" class="ml-2">$0</span>
+                        </div>
+                        <button onclick="openExpenseModal()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center gap-2 shadow-lg shadow-red-900/50"><i data-lucide="plus" width="18"></i> Add Expense</button>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden shadow-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left min-w-[600px]">
+                            <thead class="bg-slate-750 text-slate-300 border-b border-slate-700 bg-slate-800/50 sticky top-0">
+                                <tr><th class="p-4">Date</th><th class="p-4">Title</th><th class="p-4 text-right">Amount</th><th class="p-4 text-right">Action</th></tr>
+                            </thead>
+                            <tbody id="expenses-table-body" class="divide-y divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Settings -->
+            <div id="view-settings" class="view-section hidden animate-fade-in-up">
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i data-lucide="settings"></i> Settings</h2>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 max-w-2xl">
+                    <h3 class="text-lg font-bold mb-4 text-blue-400 flex items-center gap-2"><i data-lucide="database" width="20"></i> Data Management</h3>
+                    <p class="text-slate-400 mb-6 text-sm">Since this is a static website, all data is stored in your browser's Local Storage. Export your data regularly to backup.</p>
+                    <button onclick="exportData()" class="bg-slate-700 p-4 rounded-lg flex items-center gap-4 border border-slate-600 hover:bg-slate-600 transition-all w-full md:w-auto">
+                        <div class="bg-blue-900/50 p-3 rounded-full text-blue-400"><i data-lucide="download" width="24"></i></div>
+                        <div class="text-left">
+                            <div class="font-bold text-white">Backup Data</div>
+                            <div class="text-xs text-slate-400">Download JSON file</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- === MODALS === -->
+
+    <!-- Customer Modal -->
+    <div id="customer-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 animate-fade-in-up">
+        <div class="bg-slate-800 rounded-xl w-full max-w-5xl border border-slate-600 shadow-2xl flex flex-col max-h-[90vh] m-4">
+            <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-800">
+                <h3 class="text-xl font-bold">Customer Details</h3>
+                <button onclick="closeModal('customer-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-4 md:p-8 overflow-y-auto flex-1 flex flex-col lg:flex-row gap-8">
+                <!-- Form -->
+                <div class="flex-1 space-y-5">
+                    <input type="hidden" id="c-id">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm text-slate-400 mb-1 block">Full Name</label>
+                            <input class="input-std" id="c-name" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="text-sm text-slate-400 mb-1 block">Phone</label>
+                            <input class="input-std" id="c-phone" placeholder="70 123 456">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-sm text-slate-400 mb-1 block">Subscription Plan</label>
+                        <select class="input-std" id="c-plan" onchange="autoFillPrice()"></select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm text-slate-400 mb-1 block">Custom Price ($)</label>
+                            <input type="number" class="input-std font-mono text-emerald-400" id="c-price">
+                        </div>
+                         <div class="flex items-end pb-3">
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="c-frozen" class="w-5 h-5 rounded border-slate-600 bg-slate-900 text-blue-600"> 
+                                Freeze Account
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm text-slate-400 mb-1 block">Installation Date</label>
+                            <input type="date" class="input-std text-slate-300" id="c-install">
+                        </div>
+                        <div>
+                            <label class="text-sm text-slate-400 mb-1 block">Expiry Date</label>
+                            <input type="date" class="input-std text-slate-300" id="c-end">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-sm text-slate-400 mb-1 block">Notes</label>
+                        <textarea id="c-notes" class="input-std h-20 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Map -->
+                <div class="flex-1 flex flex-col h-[300px] lg:h-auto bg-slate-900 rounded-lg border border-slate-700 overflow-hidden relative">
+                    <div class="p-2 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
+                         <h4 class="text-xs font-bold text-purple-400 uppercase tracking-wider">Location Picker</h4>
+                         <span class="text-xs text-slate-500">Click to save</span>
+                    </div>
+                    <div id="map-container" class="w-full h-full z-0"></div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-700 text-right bg-slate-800 flex justify-end gap-3">
+                <button onclick="closeModal('customer-modal')" class="px-4 py-2 text-slate-400 hover:text-white transition-colors">Cancel</button>
+                <button onclick="saveCustomer()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold shadow-lg shadow-blue-900/50 transition-all">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Modal -->
+    <div id="plan-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 animate-fade-in-up">
+        <div class="bg-slate-800 p-8 rounded-xl w-full max-w-md border border-slate-600 shadow-2xl">
+            <h3 class="text-xl font-bold mb-6">Add New Plan</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Plan Name</label>
+                    <input class="input-std" id="p-name" placeholder="e.g. Gold">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Speed</label>
+                    <input class="input-std" id="p-speed" placeholder="e.g. 50 Mbps">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Price (USD)</label>
+                    <input type="number" class="input-std" id="p-price" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Description</label>
+                    <textarea class="input-std h-24" id="p-desc" placeholder="Details..."></textarea>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-end gap-3">
+                <button onclick="closeModal('plan-modal')" class="text-slate-400 hover:text-white px-4">Cancel</button>
+                <button onclick="savePlan()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold shadow-lg shadow-blue-900/50">Save Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expense-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 animate-fade-in-up">
+        <div class="bg-slate-800 p-8 rounded-xl w-full max-w-md border border-slate-600 shadow-2xl">
+            <h3 class="text-xl font-bold mb-6 text-red-400">Add Expense</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Title</label>
+                    <input class="input-std" id="e-title" placeholder="Expense Title">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Category</label>
+                    <input class="input-std" id="e-cat" placeholder="Category (e.g. Diesel)">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Amount (USD)</label>
+                    <input type="number" class="input-std" id="e-amount" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-1">Date</label>
+                    <input type="date" class="input-std text-slate-300" id="e-date">
+                </div>
+            </div>
+            <div class="mt-8 flex justify-end gap-3">
+                <button onclick="closeModal('expense-modal')" class="text-slate-400 hover:text-white px-4">Cancel</button>
+                <button onclick="saveExpense()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded font-bold shadow-lg shadow-red-900/50">Add Expense</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Renew Modal -->
+    <div id="renew-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 animate-fade-in-up">
+        <div class="bg-slate-800 p-6 rounded-xl w-96 border border-slate-600 shadow-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-slate-700 pb-4">
+                <div class="bg-emerald-900/50 p-3 rounded-full text-emerald-400"><i data-lucide="refresh-cw" width="24"></i></div>
+                <div>
+                    <h3 class="text-xl font-bold">Renew Subscription</h3>
+                    <p id="renew-name" class="text-slate-400 text-sm">Customer Name</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <label class="text-sm text-slate-400">Duration (Months)</label>
+                <div class="flex gap-2">
+                    <button onclick="setRenewMonths(1)" class="flex-1 bg-slate-700 py-2 rounded hover:bg-blue-600 text-sm font-bold transition-colors">1M</button>
+                    <button onclick="setRenewMonths(3)" class="flex-1 bg-slate-700 py-2 rounded hover:bg-blue-600 text-sm font-bold transition-colors">3M</button>
+                    <button onclick="setRenewMonths(6)" class="flex-1 bg-slate-700 py-2 rounded hover:bg-blue-600 text-sm font-bold transition-colors">6M</button>
+                    <button onclick="setRenewMonths(12)" class="flex-1 bg-slate-700 py-2 rounded hover:bg-blue-600 text-sm font-bold transition-colors">1Y</button>
+                </div>
+                <input type="number" id="renew-months" value="1" class="input-std text-center font-bold text-lg">
+            </div>
+
+            <button onclick="submitRenew()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded text-white font-bold transition-colors shadow-lg shadow-emerald-900/50">Confirm & Extend</button>
+            <button onclick="closeModal('renew-modal')" class="w-full mt-3 text-slate-400 text-sm hover:text-white">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2"></div>
+
+    <!-- Logic Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

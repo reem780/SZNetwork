@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SZ NET - Login</title>
+    
+    <!-- Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Data Store -->
+    <script src="store.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Pre-load Check -->
+    <script>
+        if(localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'admin.html';
+        }
+    </script>
+<!-- No additional scripts needed for static version -->
+</head>
+<body class="bg-slate-900 text-white h-screen w-screen flex items-center justify-center overflow-hidden">
+
+    <div class="bg-slate-800 p-8 rounded-xl shadow-2xl w-96 border border-slate-700 animate-fade-in-up">
+        <h1 class="text-3xl font-bold text-center text-blue-500 mb-8 tracking-widest">SZ NET</h1>
+        
+        <form id="login-form" class="space-y-6" onsubmit="return false;">
+            <div>
+                <label class="block text-slate-400 mb-2 text-sm">Username</label>
+                <input type="text" id="username" class="input-std" value="root">
+            </div>
+            <div>
+                <label class="block text-slate-400 mb-2 text-sm">Password</label>
+                <input type="password" id="password" class="input-std" value="1234">
+            </div>
+            
+            <p id="login-error" class="text-red-500 text-center text-sm hidden"></p>
+            
+            <button type="button" onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition-colors shadow-lg shadow-blue-900/50">
+                Login
+            </button>
+        </form>
+        
+        <p class="text-center text-slate-500 text-xs mt-6">ISP Management System v1.0</p>
+    </div>
+
+    <script>
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('login-error');
+            
+            // Clear any previous error
+            errorElement.classList.add('hidden');
+            
+            // Check credentials
+            if (username === 'root' && password === '1234') {
+                // Set login flag in localStorage
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', username);
+                localStorage.setItem('loginTime', new Date().toISOString());
+                
+                // Redirect to admin page
+                window.location.href = 'admin.html';
+            } else {
+                // Show error message
+                errorElement.textContent = 'Invalid username or password';
+                errorElement.classList.remove('hidden');
+                
+                // Add shake animation for error feedback
+                const form = document.getElementById('login-form');
+                form.classList.add('animate-shake');
+                setTimeout(() => {
+                    form.classList.remove('animate-shake');
+                }, 500);
+            }
+        }
+        
+        // Allow form submission with Enter key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                handleLogin();
+            }
+        });
+    </script>
+    
+    <style>
+        /* Animation styles */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        /* Input styling if not in separate CSS file */
+        .input-std {
+            width: 100%;
+            padding: 10px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            border-radius: 6px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .input-std:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
